@@ -11,6 +11,7 @@ from pack_image import APP_ADDRESS, FLASH_END, HEADER_SIZE, pack_image
 
 IMAGE_HEADER_OFFSET = 0x10000
 RAM_START_ADDRESS = 0x20000000
+IMAGES_DIRECTORY = Path("images")
 
 
 def set_header_word(image: bytearray, offset: int, value: int) -> None:
@@ -72,12 +73,21 @@ def make_cases(payload: bytes) -> List[Tuple[str, bytes, str, bool]]:
 
 
 def run_case(
-    qemu: str, bootloader: bytes, image: bytes, expected: str, expect_timeout: bool
+    qemu: str,
+    bootloader: bytes,
+    image: bytes,
+    expected: str,
+    expect_timeout: bool,
+    app_image_path: Path,
+    trace_path: Path,
 ) -> bool:
     if len(bootloader) > IMAGE_HEADER_OFFSET:
         raise ValueError("bootloader binary exceeds its 64 KiB flash region")
     if len(image) > FLASH_END - IMAGE_HEADER_OFFSET:
         raise ValueError("packed image does not fit in flash")
+
+    app_image_path.write_bytes(image)
+    trace_path.unlink(missing_ok=True)
 
     flash = (
         bootloader
@@ -99,6 +109,10 @@ def run_case(
         "-serial",
         "stdio",
         "-no-reboot",
+        "-d",
+        "in_asm,cpu",
+        "-D",
+        str(trace_path),
         "-device",
         "loader,file={},addr=0x0,force-raw=on".format(flash_path),
     ]
@@ -116,14 +130,18 @@ def run_case(
         except subprocess.TimeoutExpired as error:
             output = error.stdout or b""
             timed_out = True
-        return (
-            b"BOOT: start\r\n" in output
-            and (expected + "\r\n").encode("ascii") in output
-            and timed_out == expect_timeout
-            and (expect_timeout or result.returncode == 0)
-        )
     finally:
         flash_path.unlink(missing_ok=True)
+
+    if not trace_path.is_file() or trace_path.stat().st_size == 0:
+        raise OSError("QEMU did not write a non-empty trace to {}".format(trace_path))
+
+    return (
+        b"BOOT: start\r\n" in output
+        and (expected + "\r\n").encode("ascii") in output
+        and timed_out == expect_timeout
+        and (expect_timeout or result.returncode == 0)
+    )
 
 
 def main() -> int:
@@ -139,12 +157,30 @@ def main() -> int:
         bootloader = args.bootloader.read_bytes()
         payload = args.app.read_bytes()
         cases = make_cases(payload)
+        trace_directory = IMAGES_DIRECTORY / "traces"
+        IMAGES_DIRECTORY.mkdir(exist_ok=True)
+        trace_directory.mkdir(parents=True, exist_ok=True)
         failed = 0
         for name, image, expected, expect_timeout in cases:
+            app_image_path = IMAGES_DIRECTORY / "{}.bin".format(name)
+            trace_path = trace_directory / "{}.qemu.log".format(name)
             passed = run_case(
-                args.qemu, bootloader, image, expected, expect_timeout
+                args.qemu,
+                bootloader,
+                image,
+                expected,
+                expect_timeout,
+                app_image_path,
+                trace_path,
             )
-            print("{}: {}".format(name, "PASS" if passed else "FAIL"))
+            print(
+                "{}: {} (image: {}, trace: {})".format(
+                    name,
+                    "PASS" if passed else "FAIL",
+                    app_image_path.as_posix(),
+                    trace_path.as_posix(),
+                )
+            )
             failed += not passed
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.error(str(error))

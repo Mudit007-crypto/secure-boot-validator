@@ -51,6 +51,16 @@ make
 python3 tools/mutate_tests.py
 ```
 
+### Test artifacts and PC traces
+
+`make test` preserves each header-prefixed app test image as
+`images/<case>.bin` and writes a QEMU CPU/disassembly trace to
+`images/traces/<case>.qemu.log`. The trace includes guest PC/register state
+and instruction blocks; PC addresses can be looked up in
+`images/bootloader.lst` or `images/app.lst`, generated from the linked ELFs.
+These are QEMU debug logs, not cycle-accurate or standardized Arm Tarmac files.
+The generated case images and traces are left in place by `make clean`.
+
 ## Example output
 
 ```text

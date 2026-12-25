@@ -2,6 +2,7 @@ PREFIX ?= arm-none-eabi-
 CC := $(PREFIX)gcc
 OBJCOPY := $(PREFIX)objcopy
 SIZE := $(PREFIX)size
+OBJDUMP := $(PREFIX)objdump
 PYTHON ?= python3
 
 CFLAGS := -mcpu=cortex-m3 -mthumb -mfloat-abi=soft -std=c11 -Os \
@@ -10,7 +11,7 @@ CFLAGS := -mcpu=cortex-m3 -mthumb -mfloat-abi=soft -std=c11 -Os \
 ASFLAGS := -mcpu=cortex-m3 -mthumb -mfloat-abi=soft
 LDFLAGS := -nostdlib -Wl,--gc-sections
 
-.PHONY: all clean test
+.PHONY: all clean test listings
 
 all: bootloader.bin app.bin
 
@@ -38,7 +39,17 @@ app.bin: app.elf
 	$(OBJCOPY) -O binary $< $@
 	$(SIZE) app.elf
 
-test: all
+images/bootloader.lst: bootloader.elf
+	mkdir -p $(@D)
+	$(OBJDUMP) -d -S -l $< > $@
+
+images/app.lst: app.elf
+	mkdir -p $(@D)
+	$(OBJDUMP) -d -S -l $< > $@
+
+listings: images/bootloader.lst images/app.lst
+
+test: all listings
 	$(PYTHON) tools/mutate_tests.py
 
 clean:

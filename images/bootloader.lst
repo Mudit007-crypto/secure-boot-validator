@@ -1,0 +1,210 @@
+
+bootloader.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000140 <Reset_Handler>:
+Reset_Handler():
+ 140:	480a      	ldr	r0, [pc, #40]	@ (16c <Reset_Handler+0x2c>)
+ 142:	490b      	ldr	r1, [pc, #44]	@ (170 <Reset_Handler+0x30>)
+ 144:	4a0b      	ldr	r2, [pc, #44]	@ (174 <Reset_Handler+0x34>)
+ 146:	4291      	cmp	r1, r2
+ 148:	d204      	bcs.n	154 <Reset_Handler+0x14>
+ 14a:	f850 3b04 	ldr.w	r3, [r0], #4
+ 14e:	f841 3b04 	str.w	r3, [r1], #4
+ 152:	e7f8      	b.n	146 <Reset_Handler+0x6>
+ 154:	4908      	ldr	r1, [pc, #32]	@ (178 <Reset_Handler+0x38>)
+ 156:	4a09      	ldr	r2, [pc, #36]	@ (17c <Reset_Handler+0x3c>)
+ 158:	2300      	movs	r3, #0
+ 15a:	4291      	cmp	r1, r2
+ 15c:	d202      	bcs.n	164 <Reset_Handler+0x24>
+ 15e:	f841 3b04 	str.w	r3, [r1], #4
+ 162:	e7fa      	b.n	15a <Reset_Handler+0x1a>
+ 164:	b662      	cpsie	i
+ 166:	f000 f835 	bl	1d4 <main>
+ 16a:	e7fe      	b.n	16a <Reset_Handler+0x2a>
+ 16c:	0000037c 	.word	0x0000037c
+ 170:	20000000 	.word	0x20000000
+ 174:	20000000 	.word	0x20000000
+ 178:	20000000 	.word	0x20000000
+ 17c:	20000000 	.word	0x20000000
+
+00000180 <Default_Handler>:
+Comparator1_Handler():
+ 180:	f7ff bffe 	b.w	180 <Default_Handler>
+
+00000184 <uart_puts>:
+uart_puts():
+ 184:	4a05      	ldr	r2, [pc, #20]	@ (19c <uart_puts+0x18>)
+ 186:	3801      	subs	r0, #1
+ 188:	f810 3f01 	ldrb.w	r3, [r0, #1]!
+ 18c:	b903      	cbnz	r3, 190 <uart_puts+0xc>
+ 18e:	4770      	bx	lr
+ 190:	6991      	ldr	r1, [r2, #24]
+ 192:	0689      	lsls	r1, r1, #26
+ 194:	d4fc      	bmi.n	190 <uart_puts+0xc>
+ 196:	6013      	str	r3, [r2, #0]
+ 198:	e7f6      	b.n	188 <uart_puts+0x4>
+ 19a:	bf00      	nop
+ 19c:	4000c000 	.word	0x4000c000
+
+000001a0 <boot_fail>:
+boot_fail():
+ 1a0:	b508      	push	{r3, lr}
+ 1a2:	f7ff ffef 	bl	184 <uart_puts>
+ 1a6:	4808      	ldr	r0, [pc, #32]	@ (1c8 <boot_fail+0x28>)
+ 1a8:	f7ff ffec 	bl	184 <uart_puts>
+ 1ac:	4a07      	ldr	r2, [pc, #28]	@ (1cc <boot_fail+0x2c>)
+ 1ae:	6993      	ldr	r3, [r2, #24]
+ 1b0:	071b      	lsls	r3, r3, #28
+ 1b2:	d4fc      	bmi.n	1ae <boot_fail+0xe>
+ 1b4:	f3bf 8f4f 	dsb	sy
+ 1b8:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 1bc:	4a04      	ldr	r2, [pc, #16]	@ (1d0 <boot_fail+0x30>)
+ 1be:	f8c3 2d0c 	str.w	r2, [r3, #3340]	@ 0xd0c
+ 1c2:	f3bf 8f4f 	dsb	sy
+ 1c6:	e7fe      	b.n	1c6 <boot_fail+0x26>
+ 1c8:	000002f8 	.word	0x000002f8
+ 1cc:	4000c000 	.word	0x4000c000
+ 1d0:	05fa0004 	.word	0x05fa0004
+
+000001d4 <main>:
+main():
+ 1d4:	b538      	push	{r3, r4, r5, lr}
+ 1d6:	4b3b      	ldr	r3, [pc, #236]	@ (2c4 <main+0xf0>)
+ 1d8:	2400      	movs	r4, #0
+ 1da:	f8d3 2104 	ldr.w	r2, [r3, #260]	@ 0x104
+ 1de:	483a      	ldr	r0, [pc, #232]	@ (2c8 <main+0xf4>)
+ 1e0:	f042 0201 	orr.w	r2, r2, #1
+ 1e4:	f8c3 2104 	str.w	r2, [r3, #260]	@ 0x104
+ 1e8:	2206      	movs	r2, #6
+ 1ea:	f8d3 3104 	ldr.w	r3, [r3, #260]	@ 0x104
+ 1ee:	4b37      	ldr	r3, [pc, #220]	@ (2cc <main+0xf8>)
+ 1f0:	631c      	str	r4, [r3, #48]	@ 0x30
+ 1f2:	625a      	str	r2, [r3, #36]	@ 0x24
+ 1f4:	2221      	movs	r2, #33	@ 0x21
+ 1f6:	629a      	str	r2, [r3, #40]	@ 0x28
+ 1f8:	2270      	movs	r2, #112	@ 0x70
+ 1fa:	62da      	str	r2, [r3, #44]	@ 0x2c
+ 1fc:	f240 3201 	movw	r2, #769	@ 0x301
+ 200:	631a      	str	r2, [r3, #48]	@ 0x30
+ 202:	f7ff ffbf 	bl	184 <uart_puts>
+ 206:	f44f 3380 	mov.w	r3, #65536	@ 0x10000
+ 20a:	4a31      	ldr	r2, [pc, #196]	@ (2d0 <main+0xfc>)
+ 20c:	6819      	ldr	r1, [r3, #0]
+ 20e:	4291      	cmp	r1, r2
+ 210:	d002      	beq.n	218 <main+0x44>
+ 212:	4830      	ldr	r0, [pc, #192]	@ (2d4 <main+0x100>)
+ 214:	f7ff ffc4 	bl	1a0 <boot_fail>
+ 218:	685a      	ldr	r2, [r3, #4]
+ 21a:	2a01      	cmp	r2, #1
+ 21c:	d001      	beq.n	222 <main+0x4e>
+ 21e:	482e      	ldr	r0, [pc, #184]	@ (2d8 <main+0x104>)
+ 220:	e7f8      	b.n	214 <main+0x40>
+ 222:	6899      	ldr	r1, [r3, #8]
+ 224:	b909      	cbnz	r1, 22a <main+0x56>
+ 226:	482d      	ldr	r0, [pc, #180]	@ (2dc <main+0x108>)
+ 228:	e7f4      	b.n	214 <main+0x40>
+ 22a:	4b2d      	ldr	r3, [pc, #180]	@ (2e0 <main+0x10c>)
+ 22c:	f1a1 0208 	sub.w	r2, r1, #8
+ 230:	429a      	cmp	r2, r3
+ 232:	d901      	bls.n	238 <main+0x64>
+ 234:	482b      	ldr	r0, [pc, #172]	@ (2e4 <main+0x110>)
+ 236:	e7ed      	b.n	214 <main+0x40>
+ 238:	f04f 33ff 	mov.w	r3, #4294967295	@ 0xffffffff
+ 23c:	4622      	mov	r2, r4
+ 23e:	4d2a      	ldr	r5, [pc, #168]	@ (2e8 <main+0x114>)
+ 240:	f502 3080 	add.w	r0, r2, #65536	@ 0x10000
+ 244:	f890 0200 	ldrb.w	r0, [r0, #512]	@ 0x200
+ 248:	4043      	eors	r3, r0
+ 24a:	2008      	movs	r0, #8
+ 24c:	f343 0400 	sbfx	r4, r3, #0, #1
+ 250:	402c      	ands	r4, r5
+ 252:	3801      	subs	r0, #1
+ 254:	ea84 0353 	eor.w	r3, r4, r3, lsr #1
+ 258:	d1f8      	bne.n	24c <main+0x78>
+ 25a:	3201      	adds	r2, #1
+ 25c:	4291      	cmp	r1, r2
+ 25e:	d1ef      	bne.n	240 <main+0x6c>
+ 260:	f44f 3280 	mov.w	r2, #65536	@ 0x10000
+ 264:	43db      	mvns	r3, r3
+ 266:	68d0      	ldr	r0, [r2, #12]
+ 268:	4298      	cmp	r0, r3
+ 26a:	d001      	beq.n	270 <main+0x9c>
+ 26c:	481f      	ldr	r0, [pc, #124]	@ (2ec <main+0x118>)
+ 26e:	e7d1      	b.n	214 <main+0x40>
+ 270:	f8d2 4200 	ldr.w	r4, [r2, #512]	@ 0x200
+ 274:	0760      	lsls	r0, r4, #29
+ 276:	d111      	bne.n	29c <main+0xc8>
+ 278:	f104 4360 	add.w	r3, r4, #3758096384	@ 0xe0000000
+ 27c:	f5b3 3f80 	cmp.w	r3, #65536	@ 0x10000
+ 280:	d80c      	bhi.n	29c <main+0xc8>
+ 282:	f8d2 5204 	ldr.w	r5, [r2, #516]	@ 0x204
+ 286:	07eb      	lsls	r3, r5, #31
+ 288:	d508      	bpl.n	29c <main+0xc8>
+ 28a:	f025 0301 	bic.w	r3, r5, #1
+ 28e:	f5b3 3f81 	cmp.w	r3, #66048	@ 0x10200
+ 292:	d303      	bcc.n	29c <main+0xc8>
+ 294:	f501 3181 	add.w	r1, r1, #66048	@ 0x10200
+ 298:	4299      	cmp	r1, r3
+ 29a:	d801      	bhi.n	2a0 <main+0xcc>
+ 29c:	4814      	ldr	r0, [pc, #80]	@ (2f0 <main+0x11c>)
+ 29e:	e7b9      	b.n	214 <main+0x40>
+ 2a0:	4814      	ldr	r0, [pc, #80]	@ (2f4 <main+0x120>)
+ 2a2:	f7ff ff6f 	bl	184 <uart_puts>
+ 2a6:	b672      	cpsid	i
+ 2a8:	f04f 23e0 	mov.w	r3, #3758153728	@ 0xe000e000
+ 2ac:	f44f 3281 	mov.w	r2, #66048	@ 0x10200
+ 2b0:	f8c3 2d08 	str.w	r2, [r3, #3336]	@ 0xd08
+ 2b4:	f3bf 8f4f 	dsb	sy
+ 2b8:	f3bf 8f6f 	isb	sy
+ 2bc:	f384 8808 	msr	MSP, r4
+ 2c0:	4728      	bx	r5
+ 2c2:	e7fe      	b.n	2c2 <main+0xee>
+ 2c4:	400fe000 	.word	0x400fe000
+ 2c8:	00000304 	.word	0x00000304
+ 2cc:	4000c000 	.word	0x4000c000
+ 2d0:	b00710ad 	.word	0xb00710ad
+ 2d4:	00000312 	.word	0x00000312
+ 2d8:	00000320 	.word	0x00000320
+ 2dc:	00000330 	.word	0x00000330
+ 2e0:	0002fdf8 	.word	0x0002fdf8
+ 2e4:	0000033e 	.word	0x0000033e
+ 2e8:	edb88320 	.word	0xedb88320
+ 2ec:	0000034b 	.word	0x0000034b
+ 2f0:	00000357 	.word	0x00000357
+ 2f4:	00000366 	.word	0x00000366
+ 2f8:	203e2d20 	.word	0x203e2d20
+ 2fc:	45534552 	.word	0x45534552
+ 300:	000a0d54 	.word	0x000a0d54
+ 304:	544f4f42 	.word	0x544f4f42
+ 308:	7473203a 	.word	0x7473203a
+ 30c:	0d747261 	.word	0x0d747261
+ 310:	5245000a 	.word	0x5245000a
+ 314:	41425f52 	.word	0x41425f52
+ 318:	414d5f44 	.word	0x414d5f44
+ 31c:	00434947 	.word	0x00434947
+ 320:	5f525245 	.word	0x5f525245
+ 324:	5f444142 	.word	0x5f444142
+ 328:	53524556 	.word	0x53524556
+ 32c:	004e4f49 	.word	0x004e4f49
+ 330:	5f525245 	.word	0x5f525245
+ 334:	4f52455a 	.word	0x4f52455a
+ 338:	5a49535f 	.word	0x5a49535f
+ 33c:	52450045 	.word	0x52450045
+ 340:	41425f52 	.word	0x41425f52
+ 344:	49535f44 	.word	0x49535f44
+ 348:	4500455a 	.word	0x4500455a
+ 34c:	425f5252 	.word	0x425f5252
+ 350:	435f4441 	.word	0x435f4441
+ 354:	45004352 	.word	0x45004352
+ 358:	425f5252 	.word	0x425f5252
+ 35c:	565f4441 	.word	0x565f4441
+ 360:	4f544345 	.word	0x4f544345
+ 364:	4f420052 	.word	0x4f420052
+ 368:	203a544f 	.word	0x203a544f
+ 36c:	67616d69 	.word	0x67616d69
+ 370:	61762065 	.word	0x61762065
+ 374:	0d64696c 	.word	0x0d64696c
+ 378:	0000000a 	.word	0x0000000a

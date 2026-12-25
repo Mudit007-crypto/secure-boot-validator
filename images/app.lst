@@ -1,0 +1,71 @@
+
+app.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00010340 <Reset_Handler>:
+Reset_Handler():
+   10340:	480a      	ldr	r0, [pc, #40]	@ (1036c <Reset_Handler+0x2c>)
+   10342:	490b      	ldr	r1, [pc, #44]	@ (10370 <Reset_Handler+0x30>)
+   10344:	4a0b      	ldr	r2, [pc, #44]	@ (10374 <Reset_Handler+0x34>)
+   10346:	4291      	cmp	r1, r2
+   10348:	d204      	bcs.n	10354 <Reset_Handler+0x14>
+   1034a:	f850 3b04 	ldr.w	r3, [r0], #4
+   1034e:	f841 3b04 	str.w	r3, [r1], #4
+   10352:	e7f8      	b.n	10346 <Reset_Handler+0x6>
+   10354:	4908      	ldr	r1, [pc, #32]	@ (10378 <Reset_Handler+0x38>)
+   10356:	4a09      	ldr	r2, [pc, #36]	@ (1037c <Reset_Handler+0x3c>)
+   10358:	2300      	movs	r3, #0
+   1035a:	4291      	cmp	r1, r2
+   1035c:	d202      	bcs.n	10364 <Reset_Handler+0x24>
+   1035e:	f841 3b04 	str.w	r3, [r1], #4
+   10362:	e7fa      	b.n	1035a <Reset_Handler+0x1a>
+   10364:	b662      	cpsie	i
+   10366:	f000 f80d 	bl	10384 <main>
+   1036a:	e7fe      	b.n	1036a <Reset_Handler+0x2a>
+   1036c:	000103e0 	.word	0x000103e0
+   10370:	20000000 	.word	0x20000000
+   10374:	20000000 	.word	0x20000000
+   10378:	20000000 	.word	0x20000000
+   1037c:	20000000 	.word	0x20000000
+
+00010380 <Default_Handler>:
+Comparator1_Handler():
+   10380:	f7ff bffe 	b.w	10380 <Default_Handler>
+
+00010384 <main>:
+main():
+   10384:	4b0f      	ldr	r3, [pc, #60]	@ (103c4 <main+0x40>)
+   10386:	4910      	ldr	r1, [pc, #64]	@ (103c8 <main+0x44>)
+   10388:	f8d3 2104 	ldr.w	r2, [r3, #260]	@ 0x104
+   1038c:	f042 0201 	orr.w	r2, r2, #1
+   10390:	f8c3 2104 	str.w	r2, [r3, #260]	@ 0x104
+   10394:	2200      	movs	r2, #0
+   10396:	f8d3 3104 	ldr.w	r3, [r3, #260]	@ 0x104
+   1039a:	4b0c      	ldr	r3, [pc, #48]	@ (103cc <main+0x48>)
+   1039c:	631a      	str	r2, [r3, #48]	@ 0x30
+   1039e:	2206      	movs	r2, #6
+   103a0:	625a      	str	r2, [r3, #36]	@ 0x24
+   103a2:	2221      	movs	r2, #33	@ 0x21
+   103a4:	629a      	str	r2, [r3, #40]	@ 0x28
+   103a6:	2270      	movs	r2, #112	@ 0x70
+   103a8:	62da      	str	r2, [r3, #44]	@ 0x2c
+   103aa:	f240 3201 	movw	r2, #769	@ 0x301
+   103ae:	631a      	str	r2, [r3, #48]	@ 0x30
+   103b0:	f811 2b01 	ldrb.w	r2, [r1], #1
+   103b4:	b902      	cbnz	r2, 103b8 <main+0x34>
+   103b6:	e7fe      	b.n	103b6 <main+0x32>
+   103b8:	6998      	ldr	r0, [r3, #24]
+   103ba:	0680      	lsls	r0, r0, #26
+   103bc:	d4fc      	bmi.n	103b8 <main+0x34>
+   103be:	601a      	str	r2, [r3, #0]
+   103c0:	e7f6      	b.n	103b0 <main+0x2c>
+   103c2:	bf00      	nop
+   103c4:	400fe000 	.word	0x400fe000
+   103c8:	000103d0 	.word	0x000103d0
+   103cc:	4000c000 	.word	0x4000c000
+   103d0:	20505041 	.word	0x20505041
+   103d4:	544f4f42 	.word	0x544f4f42
+   103d8:	4f204445 	.word	0x4f204445
+   103dc:	000a0d4b 	.word	0x000a0d4b
