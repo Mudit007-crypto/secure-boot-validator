@@ -1,0 +1,19 @@
+name: Firmware CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-arm-none-eabi qemu-system-arm make python3
+      - name: Build firmware
+        run: make
+      - name: Run QEMU mutation matrix
+        run: python3 tools/mutate_tests.py
