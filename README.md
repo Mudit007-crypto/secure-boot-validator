@@ -1,5 +1,7 @@
 # Secure Boot Validator
 
+[![Firmware CI](https://github.com/Mbids0411/secure-boot-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/Mbids0411/secure-boot-validator/actions/workflows/ci.yml)
+
 ## Flash map
 
 ```text
@@ -26,16 +28,16 @@ message and exits or times out as expected.
 
 | Case | Expected UART result | Result |
 | --- | --- | --- |
-| Valid image | `APP BOOTED OK` | Pending CI run |
-| Bad magic | `ERR_BAD_MAGIC -> RESET` | Pending CI run |
-| Corrupted CRC32 | `ERR_BAD_CRC -> RESET` | Pending CI run |
-| Truncated payload | `ERR_BAD_CRC -> RESET` | Pending CI run |
-| Oversized payload | `ERR_BAD_SIZE -> RESET` | Pending CI run |
-| Zero-length payload | `ERR_ZERO_SIZE -> RESET` | Pending CI run |
-| Invalid reset vector | `ERR_BAD_VECTOR -> RESET` | Pending CI run |
-| Unaligned stack pointer | `ERR_BAD_VECTOR -> RESET` | Pending CI run |
-| Erased image flash | `ERR_BAD_MAGIC -> RESET` | Pending CI run |
-| Invalid header version | `ERR_BAD_VERSION -> RESET` | Pending CI run |
+| Valid image | `APP BOOTED OK` | PASS |
+| Bad magic | `ERR_BAD_MAGIC -> RESET` | PASS |
+| Corrupted CRC32 | `ERR_BAD_CRC -> RESET` | PASS |
+| Truncated payload | `ERR_BAD_CRC -> RESET` | PASS |
+| Oversized payload | `ERR_BAD_SIZE -> RESET` | PASS |
+| Zero-length payload | `ERR_ZERO_SIZE -> RESET` | PASS |
+| Invalid reset vector | `ERR_BAD_VECTOR -> RESET` | PASS |
+| Unaligned stack pointer | `ERR_BAD_VECTOR -> RESET` | PASS |
+| Erased image flash | `ERR_BAD_MAGIC -> RESET` | PASS |
+| Invalid header version | `ERR_BAD_VERSION -> RESET` | PASS |
 
 ## Build and run
 
@@ -47,6 +49,23 @@ startup/vector tables are GNU ARM assembly in `bootloader/startup.asm` and
 ```sh
 make
 python3 tools/mutate_tests.py
+```
+
+## Example output
+
+```text
+$ python3 tools/mutate_tests.py
+valid-image: PASS
+bad-magic: PASS
+corrupted-crc: PASS
+truncated-payload: PASS
+oversized-payload: PASS
+zero-length-payload: PASS
+invalid-reset-vector: PASS
+unaligned-stack-pointer: PASS
+erased-flash: PASS
+invalid-version: PASS
+10/10 QEMU cases passed
 ```
 
 `make` builds `bootloader.bin` and `app.bin`. To create a header-prefixed app
